@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockypedia</title>
+  <style>
+    @font-face {
+      font-family: 'Minecraft Rus';
+      src: url('MinecraftRus.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e8e8e8;
+      font-family: 'Minecraft Rus', monospace;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .header {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      user-select: none;
+    }
+
+    .logo {
+      font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #000000;
+      line-height: 1.4;
+    }
+
+    .logo .b,
+    .logo .pedia {
+      color: #ffffff;
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+      font-weight: 400;
+      color: #9a9a9a;
+      letter-spacing: 0.02em;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1 class="logo"><span class="b">Blocky</span><span class="pedia">pedia</span></h1>
+    <p class="tagline">Builds, blocks, schematics, crafting recipes</p>
+  </header>
+</body>
+</html>

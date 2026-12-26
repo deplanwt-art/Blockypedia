@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockypedia</title>
+  <link rel="icon" type="image/png" href="Blockypedia.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'Minecraft Rus';
+      src: url('Minecraft.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: #121212;
+      color: #e8e8e8;
+      font-family: 'Google Sans', 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .header {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cube-logo {
+      width: clamp(34px, 6vw, 52px);
+      height: clamp(34px, 6vw, 52px);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .logo {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #000000;
+      line-height: 1.4;
+    }
+
+    .logo .b,
+    .logo .pedia {
+      color: #ffffff;
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+      font-weight: 400;
+      color: #9a9a9a;
+      letter-spacing: 0.02em;
+      line-height: 1.6;
+    }
+
+    /* Кнопка настроек — пиксельная анимация */
+    .settings-btn {
+      position: fixed;
+      top: 24px;
+      right: 32px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+      image-rendering: pixelated;
+      transition:
+        transform 0.35s steps(4, end),
+        filter 0.35s steps(4, end);
+    }
+
+    .settings-btn:hover {
+      transform: scale(1.15) rotate(90deg);
+      filter: drop-shadow(3px 3px 0 #000000);
+    }
+
+    .settings-btn:active {
+      transform: scale(0.95) rotate(0deg);
+    }
+
+    .settings-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    /* Затемнение фона */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Панель настроек по центру */
+    .settings-panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 320px;
+      min-height: 180px;
+      background-color: #1e1e1e;
+      border: 2px solid #2e2e2e;
+      box-shadow: 4px 4px 0 #000000;
+      padding: 20px;
+      font-size: 0.7rem;
+      color: #e8e8e8;
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    }
+
+    .settings-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .settings-title {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 1rem;
+      font-weight: 400;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000000;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <svg class="cube-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="50,6 94,24 50,42 6,24" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="6,24 50,42 50,94 6,76" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="94,24 50,42 50,94 94,76" fill="#ffffff" stroke="#000000" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="50" y1="42" x2="50" y2="94" stroke="#000000" stroke-width="5"/>
+        <line x1="6" y1="24" x2="50" y2="42" stroke="#000000" stroke-width="5"/>
+        <line x1="94" y1="24" x2="50" y2="42" stroke="#000000" stroke-width="5"/>
+      </svg>
+
+      <h1 class="logo"><span class="b">Blocky</span><span class="pedia">pedia</span></h1>
+    </div>
+    <p class="tagline">Builds, blocks, schematics, crafting recipes</p>
+  </header>
+
+  <button class="settings-btn" id="settingsBtn" aria-label="Настройки">
+    <img src="Settings.png" alt="Настройки">
+  </button>
+
+  <div class="overlay" id="overlay"></div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <h2 class="settings-title">Settings</h2>
+    <!-- Сюда добавим остальное содержимое настроек -->
+  </div>
+
+  <script>
+    const btn = document.getElementById('settingsBtn');
+    const panel = document.getElementById('settingsPanel');
+    const overlay = document.getElementById('overlay');
+
+    function openPanel() {
+      panel.classList.add('open');
+      overlay.classList.add('open');
+    }
+
+    function closePanel() {
+      panel.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+
+    btn.addEventListener('click', () => {
+      if (panel.classList.contains('open')) {
+        closePanel();
+      } else {
+        openPanel();
+      }
+    });
+
+    overlay.addEventListener('click', closePanel);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePanel();
+    });
+  </script>
+</body>
+</html>

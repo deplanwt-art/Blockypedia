@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blockypedia</title>
+  <link rel="icon" type="image/png" href="Blockypedia.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'Minecraft Rus';
+      src: url('Minecraft.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #121212;
+      --panel-bg: #1e1e1e;
+      --panel-border: #2e2e2e;
+      --text: #e8e8e8;
+      --text-muted: #9a9a9a;
+      --logo: #ffffff;
+      --logo-shadow: #000000;
+      --overlay: rgba(0, 0, 0, 0.6);
+      --btn-bg: #2a2a2a;
+      --btn-border: #3a3a3a;
+      --btn-active: #4caf50;
+      --cube-fill: #ffffff;
+      --cube-stroke: #000000;
+      --input-bg: #141414;
+      --input-border: #3a3a3a;
+      --error: #ff5252;
+    }
+
+    body.light {
+      --bg: #f4f4f4;
+      --panel-bg: #ffffff;
+      --panel-border: #cccccc;
+      --text: #1a1a1a;
+      --text-muted: #666666;
+      --logo: #1a1a1a;
+      --logo-shadow: #cccccc;
+      --overlay: rgba(0, 0, 0, 0.35);
+      --btn-bg: #e6e6e6;
+      --btn-border: #cccccc;
+      --btn-active: #2e7d32;
+      --cube-fill: #ffffff;
+      --cube-stroke: #1a1a1a;
+      --input-bg: #f9f9f9;
+      --input-border: #cccccc;
+      --error: #d32f2f;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Google Sans', 'Inter', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      min-height: 100vh;
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    body.no-anim *,
+    body.no-anim *::before,
+    body.no-anim *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    .header {
+      position: fixed;
+      top: 24px;
+      left: 32px;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .cube-logo {
+      width: clamp(34px, 6vw, 52px);
+      height: clamp(34px, 6vw, 52px);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .logo {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: clamp(1.4rem, 3.4vw, 2.4rem);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--logo);
+      text-shadow: 3px 3px 0 var(--logo-shadow);
+      line-height: 1.4;
+    }
+
+    .tagline {
+      margin-top: 10px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+      font-weight: 400;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      line-height: 1.6;
+    }
+
+    .top-actions {
+      position: fixed;
+      top: 24px;
+      right: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      image-rendering: pixelated;
+      transition:
+        transform 0.35s steps(4, end),
+        filter 0.35s steps(4, end);
+    }
+
+    .icon-btn:hover {
+      transform: scale(1.15) rotate(90deg);
+      filter: drop-shadow(3px 3px 0 #000000);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95) rotate(0deg);
+    }
+
+    .icon-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .user-btn {
+      height: 40px;
+      padding: 0 12px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.65rem;
+      color: var(--text);
+      background-color: var(--btn-bg);
+      border: 2px solid var(--btn-border);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-btn.visible {
+      display: inline-flex;
+    }
+
+    .user-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      z-index: 20;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      width: 360px;
+      background-color: var(--panel-bg);
+      border: 2px solid var(--panel-border);
+      box-shadow: 4px 4px 0 var(--logo-shadow);
+      padding: 20px;
+      font-size: 0.75rem;
+      color: var(--text);
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s, background-color 0.3s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-title {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--logo);
+      text-shadow: 2px 2px 0 var(--logo-shadow);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .setting-row {
+      margin-bottom: 16px;
+    }
+
+    .setting-label {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .option-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .option-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 8px 10px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.65rem;
+      color: var(--text);
+      background-color: var(--btn-bg);
+      border: 2px solid var(--btn-border);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    .option-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .option-btn:active {
+      transform: translateY(1px);
+    }
+
+    .option-btn.active {
+      background-color: var(--btn-active);
+      border-color: var(--btn-active);
+      color: #ffffff;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.65rem;
+      color: var(--text);
+      background-color: var(--input-bg);
+      border: 2px solid var(--input-border);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--text-muted);
+    }
+
+    .form-submit {
+      width: 100%;
+      padding: 10px;
+      margin-top: 4px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.7rem;
+      color: #ffffff;
+      background-color: var(--btn-active);
+      border: 2px solid var(--btn-active);
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .form-submit:hover {
+      filter: brightness(1.15);
+    }
+
+    .form-submit:active {
+      transform: translateY(1px);
+    }
+
+    .account-question {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--panel-border);
+      text-align: center;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      margin-top: 8px;
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.65rem;
+      color: var(--btn-active);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-block;
+    }
+
+    .link-btn:hover {
+      filter: brightness(1.2);
+    }
+
+    .form-error {
+      font-family: 'Minecraft Rus', monospace;
+      font-size: 0.6rem;
+      color: var(--error);
+      margin-top: 8px;
+      text-align: center;
+      min-height: 1em;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <svg class="cube-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="50,6 94,24 50,42 6,24" fill="var(--cube-fill)" stroke="var(--cube-stroke)" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="6,24 50,42 50,94 6,76" fill="var(--cube-fill)" stroke="var(--cube-stroke)" stroke-width="5" stroke-linejoin="round"/>
+        <polygon points="94,24 50,42 50,94 94,76" fill="var(--cube-fill)" stroke="var(--cube-stroke)" stroke-width="5" stroke-linejoin="round"/>
+        <line x1="50" y1="42" x2="50" y2="94" stroke="var(--cube-stroke)" stroke-width="5"/>
+        <line x1="6" y1="24" x2="50" y2="42" stroke="var(--cube-stroke)" stroke-width="5"/>
+        <line x1="94" y1="24" x2="50" y2="42" stroke="var(--cube-stroke)" stroke-width="5"/>
+      </svg>
+
+      <h1 class="logo"><span class="b">Blocky</span><span class="pedia">pedia</span></h1>
+    </div>
+    <p class="tagline" data-i18n="tagline">Builds, blocks, schematics, crafting recipes</p>
+  </header>
+
+  <div class="top-actions">
+    <button class="icon-btn" id="loginBtn" aria-label="Вход">
+      <img src="Login.png" alt="Вход">
+    </button>
+    <button class="user-btn" id="userBtn"></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Настройки">
+      <img src="Settings.png" alt="Настройки">
+    </button>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Настройки -->
+  <div class="modal" id="settingsPanel">
+    <h2 class="modal-title" data-i18n="settings">Settings</h2>
+
+    <div class="setting-row">
+      <span class="setting-label" data-i18n="theme">Theme</span>
+      <div class="option-group" id="themeGroup">
+        <button class="option-btn" data-theme="dark" data-i18n="themeDark">Dark</button>
+        <button class="option-btn" data-theme="light" data-i18n="themeLight">Light</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label" data-i18n="animations">Animations</span>
+      <div class="option-group" id="animGroup">
+        <button class="option-btn" data-anim="on" data-i18n="animOn">On</button>
+        <button class="option-btn" data-anim="off" data-i18n="animOff">Off</button>
+      </div>
+    </div>
+
+    <div class="setting-row">
+      <span class="setting-label" data-i18n="language">Language</span>
+      <div class="option-group" id="langGroup">
+        <button class="option-btn" data-lang="ru">Русский</button>
+        <button class="option-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Вход -->
+  <div class="modal" id="loginPanel">
+    <h2 class="modal-title" data-i18n="login">Login</h2>
+    <input class="form-input" type="text" id="loginUsername" placeholder="Логин" data-i18n-placeholder="loginPlaceholder">
+    <input class="form-input" type="password" id="loginPassword" placeholder="Пароль" data-i18n-placeholder="passwordPlaceholder">
+    <button class="form-submit" id="loginSubmit" data-i18n="loginBtn">Войти</button>
+    <div class="form-error" id="loginError"></div>
+
+    <div class="account-question">
+      <span data-i18n="noAccount">Нет аккаунта?</span><br>
+      <button class="link-btn" id="goRegisterBtn" data-i18n="createAccount">Создать аккаунт?</button>
+    </div>
+  </div>
+
+  <!-- Регистрация -->
+  <div class="modal" id="registerPanel">
+    <h2 class="modal-title" data-i18n="register">Register</h2>
+    <input class="form-input" type="text" id="regUsername" placeholder="Логин" data-i18n-placeholder="loginPlaceholder">
+    <input class="form-input" type="email" id="regEmail" placeholder="Email" data-i18n-placeholder="emailPlaceholder">
+    <input class="form-input" type="password" id="regPassword" placeholder="Пароль" data-i18n-placeholder="passwordPlaceholder">
+    <input class="form-input" type="password" id="regPassword2" placeholder="Повторите пароль" data-i18n-placeholder="repeatPasswordPlaceholder">
+    <button class="form-submit" id="registerSubmit" data-i18n="registerBtn">Зарегистрироваться</button>
+    <div class="form-error" id="registerError"></div>
+
+    <div class="account-question">
+      <span data-i18n="haveAccount">Уже есть аккаунт?</span><br>
+      <button class="link-btn" id="goLoginBtn" data-i18n="loginLink">Войти</button>
+    </div>
+  </div>
+
+  <script>
+    /* ================= i18n ================= */
+    const i18n = {
+      ru: {
+        settings: 'Settings',
+        tagline: 'Постройки, блоки, схемы, крафты',
+        theme: 'Тема',
+        themeDark: 'Тёмная',
+        themeLight: 'Светлая',
+        animations: 'Анимации',
+        animOn: 'Вкл',
+        animOff: 'Выкл',
+        language: 'Язык',
+        login: 'Вход',
+        loginPlaceholder: 'Логин',
+        passwordPlaceholder: 'Пароль',
+        loginBtn: 'Войти',
+        noAccount: 'Нет аккаунта?',
+        createAccount: 'Создать аккаунт?',
+        register: 'Регистрация',
+        emailPlaceholder: 'Email',
+        repeatPasswordPlaceholder: 'Повторите пароль',
+        registerBtn: 'Зарегистрироваться',
+        haveAccount: 'Уже есть аккаунт?',
+        loginLink: 'Войти',
+        errEmpty: 'Заполните все поля',
+        errUserExists: 'Такой логин уже занят',
+        errAccountNotFound: 'Такого аккаунта нет! Попробуйте ещё раз или зарегистрируйтесь.',
+        errBadLogin: 'Неверный пароль! Попробуйте ещё раз.',
+        errPassShort: 'Пароль минимум 4 символа',
+        errPassMismatch: 'Пароли не совпадают',
+        errEmail: 'Некорректный email',
+        logout: 'Выйти'
+      },
+      en: {
+        settings: 'Settings',
+        tagline: 'Builds, blocks, schematics, crafting recipes',
+        theme: 'Theme',
+        themeDark: 'Dark',
+        themeLight: 'Light',
+        animations: 'Animations',
+        animOn: 'On',
+        animOff: 'Off',
+        language: 'Language',
+        login: 'Login',
+        loginPlaceholder: 'Username',
+        passwordPlaceholder: 'Password',
+        loginBtn: 'Sign in',
+        noAccount: 'No account?',
+        createAccount: 'Create account?',
+        register: 'Register',
+        emailPlaceholder: 'Email',
+        repeatPasswordPlaceholder: 'Repeat password',
+        registerBtn: 'Sign up',
+        haveAccount: 'Already have an account?',
+        loginLink: 'Sign in',
+        errEmpty: 'Fill in all fields',
+        errUserExists: 'Username already taken',
+        errAccountNotFound: 'This account does not exist! Try again or sign up.',
+        errBadLogin: 'Wrong password! Try again.',
+        errPassShort: 'Password at least 4 chars',
+        errPassMismatch: 'Passwords do not match',
+        errEmail: 'Invalid email',
+        logout: 'Log out'
+      }
+    };
+
+    /* ================= НАСТРОЙКИ ================= */
+    const state = {
+      theme: localStorage.getItem('bp_theme') || 'dark',
+      anim: localStorage.getItem('bp_anim') || 'on',
+      lang: localStorage.getItem('bp_lang') || 'ru'
+    };
+
+    function applyTheme() {
+      document.body.classList.toggle('light', state.theme === 'light');
+      document.querySelectorAll('#themeGroup .option-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === state.theme);
+      });
+    }
+
+    function applyAnim() {
+      document.body.classList.toggle('no-anim', state.anim === 'off');
+      document.querySelectorAll('#animGroup .option-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.anim === state.anim);
+      });
+    }
+
+    function applyLang() {
+      const dict = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (dict[key]) el.placeholder = dict[key];
+      });
+      document.documentElement.lang = state.lang;
+      document.querySelectorAll('#langGroup .option-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === state.lang);
+      });
+      updateUserUI();
+    }
+
+    document.querySelectorAll('#themeGroup .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.theme;
+        localStorage.setItem('bp_theme', state.theme);
+        applyTheme();
+      });
+    });
+
+    document.querySelectorAll('#animGroup .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.anim = btn.dataset.anim;
+        localStorage.setItem('bp_anim', state.anim);
+        applyAnim();
+      });
+    });
+
+    document.querySelectorAll('#langGroup .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem('bp_lang', state.lang);
+        applyLang();
+      });
+    });
+
+    /* ================= АВТОРИЗАЦИЯ ================= */
+    const USERS_KEY = 'bp_users';
+    const SESSION_KEY = 'bp_session';
+
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+      catch { return {}; }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    async function hashPassword(password) {
+      const data = new TextEncoder().encode(password);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getCurrentUser() {
+      return localStorage.getItem(SESSION_KEY) || null;
+    }
+
+    function setSession(name) {
+      if (name) localStorage.setItem(SESSION_KEY, name);
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    function showErr(el, text) {
+      el.textContent = text || '';
+    }
+
+    /* Регистрация */
+    document.getElementById('registerSubmit').addEventListener('click', async () => {
+      const errEl = document.getElementById('registerError');
+      showErr(errEl, '');
+
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const pass = document.getElementById('regPassword').value;
+      const pass2 = document.getElementById('regPassword2').value;
+      const t = i18n[state.lang];
+
+      if (!username || !email || !pass || !pass2) return showErr(errEl, t.errEmpty);
+      if (username.length < 3) return showErr(errEl, t.errEmpty);
+      if (!/^\S+@\S+\.\S+$/.test(email)) return showErr(errEl, t.errEmail);
+      if (pass.length < 4) return showErr(errEl, t.errPassShort);
+      if (pass !== pass2) return showErr(errEl, t.errPassMismatch);
+
+      const users = getUsers();
+      const key = username.toLowerCase();
+      if (users[key]) return showErr(errEl, t.errUserExists);
+
+      const hash = await hashPassword(pass);
+      users[key] = { username, email, hash, createdAt: Date.now() };
+      saveUsers(users);
+
+      setSession(key);
+      closeAll();
+      updateUserUI();
+      document.getElementById('regUsername').value = '';
+      document.getElementById('regEmail').value = '';
+      document.getElementById('regPassword').value = '';
+      document.getElementById('regPassword2').value = '';
+    });
+
+    /* Вход */
+    document.getElementById('loginSubmit').addEventListener('click', async () => {
+      const errEl = document.getElementById('loginError');
+      showErr(errEl, '');
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const pass = document.getElementById('loginPassword').value;
+      const t = i18n[state.lang];
+
+      if (!username || !pass) return showErr(errEl, t.errEmpty);
+
+      const users = getUsers();
+      const user = users[username.toLowerCase()];
+
+      // Если аккаунта с таким логином нет — специальное сообщение
+      if (!user) return showErr(errEl, t.errAccountNotFound);
+
+      const hash = await hashPassword(pass);
+      if (hash !== user.hash) return showErr(errEl, t.errBadLogin);
+
+      setSession(username.toLowerCase());
+      closeAll();
+      updateUserUI();
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+    });
+
+    /* Кнопка пользователя / выход */
+    function updateUserUI() {
+      const loginBtn = document.getElementById('loginBtn');
+      const userBtn = document.getElementById('userBtn');
+      const current = getCurrentUser();
+
+      if (current) {
+        const users = getUsers();
+        const u = users[current];
+        const name = u ? u.username : current;
+        loginBtn.style.display = 'none';
+        userBtn.classList.add('visible');
+        userBtn.textContent = name;
+        userBtn.title = i18n[state.lang].logout;
+      } else {
+        loginBtn.style.display = '';
+        userBtn.classList.remove('visible');
+        userBtn.textContent = '';
+      }
+    }
+
+    document.getElementById('userBtn').addEventListener('click', () => {
+      setSession(null);
+      updateUserUI();
+    });
+
+    /* ================= МОДАЛКИ ================= */
+    const overlay = document.getElementById('overlay');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const loginPanel = document.getElementById('loginPanel');
+    const registerPanel = document.getElementById('registerPanel');
+    const allModals = [settingsPanel, loginPanel, registerPanel];
+
+    function closeAll() {
+      allModals.forEach(m => m.classList.remove('open'));
+      overlay.classList.remove('open');
+    }
+
+    function openModal(modal) {
+      closeAll();
+      modal.classList.add('open');
+      overlay.classList.add('open');
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      if (settingsPanel.classList.contains('open')) closeAll();
+      else openModal(settingsPanel);
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      if (loginPanel.classList.contains('open')) closeAll();
+      else openModal(loginPanel);
+    });
+
+    document.getElementById('goRegisterBtn').addEventListener('click', () => openModal(registerPanel));
+    document.getElementById('goLoginBtn').addEventListener('click', () => openModal(loginPanel));
+
+    overlay.addEventListener('click', closeAll);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+    /* ================= СТАРТ ================= */
+    applyTheme();
+    applyAnim();
+    applyLang();
+    updateUserUI();
+  </script>
+</body>
+</html>
